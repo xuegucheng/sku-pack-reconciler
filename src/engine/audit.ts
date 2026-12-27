@@ -91,6 +91,7 @@ export function audit(
   tolerance = "0",
 ) {
   const index = group(right, (l) => key(l.sku)),
+    supplierKeys = group(left, (l) => key(l.sku)),
     duplicates = group(left, same),
     used = new Set<Line>(),
     lookup = new Map(rules.map((r) => [r.sku.trim(), r]));
@@ -115,7 +116,11 @@ export function audit(
       }
     }
     if (!a.sku) return finish("HOLD_INVALID_INPUT");
-    if (a.risk || candidates.some((l) => l.risk || l.sku !== a.sku))
+    if (
+      a.risk ||
+      candidates.some((l) => l.risk || l.sku !== a.sku) ||
+      supplierKeys.get(key(a.sku))!.some((l) => l.risk || l.sku !== a.sku)
+    )
       return finish("HOLD_LEADING_ZERO_AMBIGUITY");
     if (!candidates.length) return finish("HOLD_UNMATCHED_SKU");
     const scoped = candidates.filter((l) => l.location === a.location);
@@ -127,7 +132,9 @@ export function audit(
       return finish("HOLD_DUPLICATE_KEY");
     const quantities = z.b.map((l) => convert(l, r).pieces);
     if (quantities.every((x) => x !== null))
-      z.warehouseQty = Decimal.sum(...(quantities as Decimal[])).toFixed();
+      z.warehouseQty = (quantities as Decimal[])
+        .reduce((sum, v) => sum.plus(v), new D(0))
+        .toFixed();
     if (!scoped.length || z.b.length > 1) {
       z.calc +=
         " · " +

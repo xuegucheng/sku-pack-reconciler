@@ -40,7 +40,12 @@ export function profile(p: Profile) {
     throw Error("Invalid profile / 请检查映射、容差和唯一 SKU 规则");
   return p;
 }
-type Raw = { row: number; cells: string[]; numeric: number[] };
+type Raw = {
+  row: number;
+  cells: string[];
+  numeric: number[];
+  values?: Record<number, string>;
+};
 export type Table = {
   sourceFile: string;
   headers: string[];
@@ -111,6 +116,7 @@ export function read(name: string, b: ArrayBuffer) {
     if (!lines.has(r)) lines.set(r, { row: r + 1, cells: [], numeric: [] });
     const l = lines.get(r)!;
     l.cells[c] = cell.w ?? String(cell.v ?? "");
+    if (cell.t === "n") (l.values ??= {})[c] = String(cell.v);
     if (cell.t !== "s" || cell.f) l.numeric.push(c);
   }
   return table(
@@ -122,7 +128,13 @@ export function read(name: string, b: ArrayBuffer) {
 export function normalize(t: Table, m = detect(t.headers)) {
   return t.rows.map((l) => ({
     ...(Object.fromEntries(
-      fields.map((f) => [f, (l.cells[m[f]] ?? "").trim()]),
+      fields.map((f) => {
+        const col = m[f];
+        const value = ["qty", "price", "old", "moq", "pack"].includes(f)
+          ? l.values?.[col]
+          : undefined;
+        return [f, (value ?? l.cells[col] ?? "").trim()];
+      }),
     ) as Record<Field, string>),
     sourceFile: t.sourceFile,
     row: l.row,
