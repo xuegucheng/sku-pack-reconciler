@@ -24,6 +24,14 @@ test("Excel round trip with candidate rows and text SKU", () => {
   expect(book.Sheets.Matched.B2.v).toBe("BR-01");
   expect(book.Sheets.Audit_Trail.Y4.v).toContain("0017");
 });
+test("location note follows the export language and empty fields leave no gaps", () => {
+  const en = summary(run, false);
+  const zh = summary(run, true);
+  expect(en).toContain("(all locations only)");
+  expect(en).not.toMatch(/仅全部仓位合计一致| {2}/);
+  expect(zh).toContain("（仅全部仓位合计一致）");
+  expect(zh).not.toContain("all locations only");
+});
 test("handoff scope and rankings", () => {
   expect(summary(run, false)).toContain("All decisions remain with the buyer.");
   expect(summary(run, true)).toContain("USD +20.00");

@@ -74,6 +74,14 @@ function result(a: Line, b: Line[] = [], supplier = true) {
   };
 }
 export type Result = ReturnType<typeof result>;
+const locationNote = " (all locations only / 仅全部仓位合计一致)";
+export function calculation(r: Result, zh: boolean) {
+  if (!r.calc.endsWith(locationNote)) return r.calc;
+  return (
+    r.calc.slice(0, -locationNote.length) +
+    (zh ? "（仅全部仓位合计一致）" : " (all locations only)")
+  );
+}
 function convert(l: Line, r?: Rule) {
   const cases = /^(case[s]?|ctns?|cartons?|箱|整箱)$/i.test(l.unit);
   const factor = cases
@@ -145,7 +153,7 @@ export function audit(
         (z.warehouseQty || "?") +
         " pcs";
       if (z.b.length > 1 && z.pieces && z.pieces === z.warehouseQty)
-        z.calc += " (all locations only / 仅全部仓位合计一致)";
+        z.calc += locationNote;
       return finish("HOLD_LOCATION_SCOPE");
     }
     const w = z.b[0];

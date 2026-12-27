@@ -6,7 +6,7 @@ A CSV diff compares cells. This tool maps multilingual Excel and CSV columns, co
 
 ## Try it in a minute
 
-The inventory demo opens with four fictional supplier rows. The matching warehouse has six rows. The signed pre-tax impact is **+USD 20.00** across comparable lines.
+The inventory demo opens with four fictional supplier rows. The matching warehouse sheet has six rows. The signed pre-tax impact is **+USD 20.00** across comparable lines.
 
 | SKU | Supplier → warehouse rows | Evidence | Decision |
 | --- | --- | --- | --- |

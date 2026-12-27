@@ -1,14 +1,24 @@
 {
   "name": "sku-pack-reconciler",
   "version": "1.0.0",
-  "description": "",
+  "description": "Offline Excel and CSV inventory reconciliation, pack-size conversion and supplier MOQ comparison.",
   "scripts": {
     "test": "vitest run",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "dev": "vite",
     "preview": "vite preview"
   },
-  "keywords": [],
+  "keywords": [
+    "ecommerce",
+    "inventory-management",
+    "excel",
+    "csv",
+    "reconciliation",
+    "supply-chain",
+    "offline-first",
+    "sku",
+    "moq"
+  ],
   "license": "MIT",
   "type": "module",
   "private": true,

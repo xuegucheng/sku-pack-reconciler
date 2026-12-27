@@ -10,7 +10,14 @@ import {
   type Table,
   type Profile,
 } from "../engine/input";
-import { audit, compare, questions, total, type Result } from "../engine/audit";
+import {
+  audit,
+  calculation,
+  compare,
+  questions,
+  total,
+  type Result,
+} from "../engine/audit";
 import * as demo from "../fixtures/demo";
 const blank = (): Profile => ({
   maps: [detect([]), detect([])],
@@ -75,7 +82,11 @@ export default function App() {
             SKU Pack Reconciler
           </div>
           <span className="privacy">
-            ●　100% Local Offline — Your spreadsheets never leave this browser
+            ●　
+            {t(
+              "100% Local Offline — Your spreadsheets never leave this browser",
+              "100% 本地离线 — 你的表格始终留在此浏览器中",
+            )}
           </span>
           <button onClick={() => Z(!zh)}>
             {zh ? "EN / 中文 ✓" : "EN ✓ / 中文"}
@@ -408,7 +419,9 @@ function Workspace({
             <div className="flex flex-wrap justify-between items-center gap-2 p-4">
               <h2>
                 <b>3</b>
-                {t("Review Exceptions", "审阅异常")}
+                {q
+                  ? t("Compare Offers & Exceptions", "对比报价与异常")
+                  : t("Review Exceptions", "审阅异常")}
               </h2>
               <div className="flex gap-1">
                 {[t("All", "全部"), "HOLD", pass].map((v, i) => (
@@ -452,7 +465,8 @@ function Workspace({
                       <td>
                         <strong>{r.a.sku || "—"}</strong> {r.a.vendor}
                         <small>
-                          {r.a.sourceFile} #{r.a.row} · {r.a.location}
+                          {r.a.sourceFile} #{r.a.row}
+                          {r.a.location && " · " + r.a.location}
                         </small>
                       </td>
                       <td>
@@ -474,7 +488,7 @@ function Workspace({
                             ))}
                       </td>
                       <td>
-                        {r.a.currency} {r.calc || "—"}
+                        {r.a.currency} {calculation(r, zh) || "—"}
                         <small>
                           {q
                             ? r.cash && r.unitPrice + " /pc · " + r.cash

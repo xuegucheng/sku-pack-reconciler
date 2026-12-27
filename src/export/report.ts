@@ -1,5 +1,5 @@
 import * as X from "xlsx";
-import { questions, total, type Result } from "../engine/audit";
+import { calculation, questions, total, type Result } from "../engine/audit";
 import type { Profile } from "../engine/input";
 export type Run = { rows: Result[]; q: boolean; target: string; p: Profile };
 const disclaimer =
@@ -15,7 +15,12 @@ const refs = (r: Result) =>
   r.b
     .map(
       (l) =>
-        l.sourceFile + " #" + l.row + " [" + l.sku + " " + l.location + "]",
+        l.sourceFile +
+        " #" +
+        l.row +
+        " [" +
+        [l.sku, l.location].filter(Boolean).join(" ") +
+        "]",
     )
     .join(", ");
 const title = (q: boolean, zh: boolean) =>
@@ -169,21 +174,21 @@ export function summary({ rows, q, target, p }: Run, zh: boolean) {
   if (!hold.length) lines.push(t("No exceptions found.", "未发现待确认项。"));
   for (const r of hold)
     lines.push(
-      "- " +
-        safe(
-          r.a.sku +
-            " · " +
-            r.a.sourceFile +
-            " #" +
-            r.a.row +
-            (r.supplier && r.b.length ? " ↔ " + refs(r) : ""),
-        ) +
-        " · `" +
-        r.status +
-        "` " +
-        safe(r.calc) +
-        " " +
-        (r.old
+      [
+        "- " +
+          safe(
+            r.a.sku +
+              " · " +
+              r.a.sourceFile +
+              " #" +
+              r.a.row +
+              (r.supplier && r.b.length ? " ↔ " + refs(r) : ""),
+          ) +
+          " · `" +
+          r.status +
+          "`",
+        safe(calculation(r, zh)),
+        r.old
           ? safe(
               r.a.currency +
                 " " +
@@ -195,9 +200,11 @@ export function summary({ rows, q, target, p }: Run, zh: boolean) {
                 ") Δ " +
                 r.totalCostDelta,
             )
-          : "") +
-        " " +
+          : "",
         questions[r.status][+zh],
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
   if (q) {
     lines.push("", "## " + t("Whole-case options", "整箱采购方案"), "");
